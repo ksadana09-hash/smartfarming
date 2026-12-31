@@ -1,0 +1,22 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Officer Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>body{font-family:Arial;max-width:800px;margin:20px auto;padding:10px}
+.card{border:1px solid #ccc;border-radius:12px;padding:14px;margin-bottom:14px}
+table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid #ddd;text-align:left}
+.High{color:#d33;font-weight:bold}.Medium{color:#e90;font-weight:bold}.Low{color:#2a7;font-weight:bold}
+a.b{background:#1f7a3d;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none}</style></head><body>
+<h2>🌾 Agri-Officer Dashboard</h2>
+<div class="card"><h3>Farm risk</h3><table id="t"></table></div>
+<div class="card"><h3>Disease trend (scans so far)</h3><canvas id="c" height="120"></canvas></div>
+<a class="b" href="/export.csv">⬇ Export CSV</a>
+<script>
+fetch('/dashboard/data').then(r=>r.json()).then(d=>{
+ document.getElementById('t').innerHTML='<tr><th>Farm</th><th>Risk</th></tr>'+d.farms.map(f=>`<tr><td>${f.name}</td><td class="${f.risk}">${f.risk}</td></tr>`).join('');
+ new Chart(document.getElementById('c'),{
+  type:'bar',
+  data:{labels:Object.keys(d.counts),datasets:[{label:'Scans',data:Object.values(d.counts),backgroundColor:'#1f7a3d',maxBarThickness:60}]},
+  options:{scales:{y:{beginAtZero:true,ticks:{stepSize:1}}}}
+ });
+});
+</script></body></html>

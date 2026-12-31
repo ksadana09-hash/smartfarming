@@ -1,0 +1,31 @@
+:root{--green:#1f7a3d;--dark:#14532d;--bg:#eef6ee;--card:#fff;--ink:#16301f;--mut:#5b7263;--red:#d33;--amb:#e8900a;--ok:#2a9d5c}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(135deg,var(--dark),var(--green));color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}
+header .brand{font-size:18px;font-weight:700}
+header select{font-size:14px;padding:5px;border-radius:6px;border:0}
+header button{font-size:13px;padding:6px 10px;margin-left:8px;background:#ffffff33}
+main{max-width:520px;margin:0 auto;padding:14px 14px 90px}
+.card{background:var(--card);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 2px 8px #0000001a}
+.card h3,.card h4{margin:0 0 8px}
+.hero{background:linear-gradient(135deg,#dff2e5,#fff)}
+.big{font-size:44px;font-weight:800;line-height:1.1}
+.mut{color:var(--mut);font-size:13px}
+button{background:var(--green);color:#fff;border:0;border-radius:10px;padding:12px 16px;font-size:16px;margin:4px 4px 4px 0;cursor:pointer}
+button:active{transform:scale(.97)}
+.bar{height:14px;border-radius:7px;background:#dde8df;overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;border-radius:7px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#f1f8f3;border-radius:12px;padding:10px;text-align:center;font-size:13px}
+.stat b{display:block;font-size:20px}
+.fc{display:flex;gap:8px;overflow-x:auto}
+.fc div{flex:1;min-width:78px;background:#f1f8f3;border-radius:12px;padding:8px;text-align:center;font-size:13px}
+.chip{display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;font-weight:700;color:#fff;margin-left:6px}
+.R{color:var(--red)}.A{color:var(--amb)}.G{color:var(--ok)}
+.bgR{background:var(--red)}.bgA{background:var(--amb)}.bgG{background:var(--ok)}
+ul.tips{margin:0;padding-left:18px}
+ul.tips li{margin:6px 0}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;border-top:1px solid #d5e3d8;box-shadow:0 -2px 8px #0000001a}
+nav button{flex:1;background:none;color:var(--mut);border-radius:0;margin:0;font-size:12px;padding:9px 2px;border-top:3px solid transparent}
+nav button.on{color:var(--green);font-weight:700;border-top-color:var(--green)}
+input[type=file]{width:100%;padding:12px;border:2px dashed #9cc7a8;border-radius:12px;background:#f7fbf8;margin-bottom:8px}

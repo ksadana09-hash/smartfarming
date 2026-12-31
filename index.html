@@ -1,0 +1,142 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Smart Farming Assistant</title>
+<link rel="stylesheet" href="/static/style.css">
+</head><body>
+<header><span class="brand">🌾 Smart Farming</span>
+<span><select id="lg" onchange="setLang(this.value)"><option value="en">English</option><option value="ta">தமிழ்</option></select>
+<button onclick="logout()">Logout</button></span></header>
+<main id="app"></main><nav id="nav"></nav>
+<script>
+if(!localStorage.token){location.href='/login'}
+
+const T={
+en:{home:'Home',scan:'Scan',soil:'Soil',advice:'Advice',hist:'History',Spray:'Spray',Irrigate:'Irrigate',Wait:'Wait',
+helpful:'Was this helpful?',score:'Farm health score',alert:"Today's alert",listen:'Listen',scanb:'Scan leaf',
+moisture:'Soil moisture',temp:'Temperature',hum:'Air humidity',none:'Scan a leaf first',refresh:'Refresh',
+risk:'Disease risk (next 3 days)',weather:'Weather now',forecast:'4-day forecast',tips:"Today's tips",
+scans:'Total scans',healthyp:'Healthy scans',irrig:'Next irrigation',ph:'Soil pH',nitrogen:'Nitrogen (N)',
+prev:'Prevention tips',low:'Low',opt:'Optimal',high:'High',wind:'Wind',rain:'Rain'},
+ta:{home:'முகப்பு',scan:'ஸ்கேன்',soil:'மண்',advice:'ஆலோசனை',hist:'வரலாறு',Spray:'தெளிக்கவும்',Irrigate:'நீர் பாய்ச்சவும்',Wait:'காத்திருக்கவும்',
+helpful:'இது உதவியாக இருந்ததா?',score:'பண்ணை ஆரோக்கிய மதிப்பெண்',alert:'இன்றைய எச்சரிக்கை',listen:'கேளுங்கள்',scanb:'இலையை ஸ்கேன் செய்',
+moisture:'மண் ஈரம்',temp:'வெப்பநிலை',hum:'காற்று ஈரப்பதம்',none:'முதலில் இலையை ஸ்கேன் செய்யுங்கள்',refresh:'புதுப்பி',
+risk:'நோய் அபாயம் (அடுத்த 3 நாட்கள்)',weather:'தற்போதைய வானிலை',forecast:'4 நாள் முன்னறிவிப்பு',tips:'இன்றைய குறிப்புகள்',
+scans:'மொத்த ஸ்கேன்கள்',healthyp:'ஆரோக்கியமானவை',irrig:'அடுத்த நீர்ப்பாசனம்',ph:'மண் pH',nitrogen:'நைட்ரஜன் (N)',
+prev:'தடுப்பு வழிகள்',low:'குறைவு',opt:'சரியானது',high:'அதிகம்',wind:'காற்று',rain:'மழை'}
+};
+const icons={home:'🏠',scan:'📷',soil:'🌱',advice:'💡',hist:'🕘'};
+const col={Spray:'R',Irrigate:'A',Wait:'G'};
+const PREV=['Remove and destroy infected leaves','Avoid watering the leaves late in the evening','Keep space between plants for airflow','Rotate crops every season'];
+let L=localStorage.lang||'en', cur='home', last=null, alertText='';
+
+const t=k=>T[L][k]||k;
+const nm=s=>s.replace(/_+/g,' ');
+const speak=x=>{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(x);u.lang=L=='ta'?'ta-IN':'en-IN';speechSynthesis.speak(u)};
+const status=(v,lo,hi)=>v<lo?['low','A']:v>hi?['high','A']:['opt','G'];
+const gauge=(label,val,unit,max,color,st)=>{
+ const chip=st?`<span class="chip bg${st[1]}">${t(st[0])}</span>`:'';
+ return `<div>${label}: <b>${val}${unit}</b>${chip}</div><div class="bar"><i style="width:${Math.min(100,val/max*100)}%;background:${color}"></i></div>`};
+const dayName=x=>isNaN(Date.parse(x))?x:new Date(x).toLocaleDateString('en-IN',{weekday:'short'});
+
+function logout(){localStorage.clear();location.href='/login'}
+function setLang(v){L=v;localStorage.lang=v;show(cur)}
+function nav(){
+ document.getElementById('lg').value=L;
+ document.getElementById('nav').innerHTML=['home','scan','soil','advice','hist']
+  .map(k=>`<button class="${k==cur?'on':''}" onclick="show('${k}')">${icons[k]}<br>${t(k)}</button>`).join('');
+}
+
+async function show(n){
+ cur=n; nav(); const a=document.getElementById('app');
+
+ if(n=='home'){
+  const d=await (await fetch('/home')).json(); const w=d.weather;
+  alertText=d.alert;
+  const c=d.score>70?'#2a9d5c':d.score>50?'#e8900a':'#d33';
+  const rc={High:'R',Medium:'A',Low:'G'}[d.risk_label];
+  const rcol={R:'#d33',A:'#e8900a',G:'#2a9d5c'}[rc];
+  const hp=d.stats.total?Math.round(d.stats.healthy/d.stats.total*100):0;
+  a.innerHTML=`
+  <div class="card hero"><div class="mut">👋 ${localStorage.user||''}</div><div>${t('score')}</div>
+   <div class="big" style="color:${c}">${d.score}<span class="mut">/100</span></div>
+   <div class="bar"><i style="width:${d.score}%;background:${c}"></i></div></div>
+  <div class="card"><h4>⚠️ ${t('alert')}</h4><p>${d.alert}</p>
+   <button onclick="speak(alertText)">🔊 ${t('listen')}</button></div>
+  <div class="card"><h4>🦠 ${t('risk')}</h4>
+   <div class="big ${rc}">${d.risk}%<span class="chip bg${rc}">${d.risk_label}</span></div>
+   <div class="bar"><i style="width:${d.risk}%;background:${rcol}"></i></div></div>
+  <div class="card"><h4>☁️ ${t('weather')}</h4><div class="grid2">
+   <div class="stat"><b>${w.temp}°C</b>${t('temp')}</div>
+   <div class="stat"><b>${w.humidity}%</b>${t('hum')}</div>
+   <div class="stat"><b>${w.rain} mm</b>${t('rain')}</div>
+   <div class="stat"><b>${w.wind} km/h</b>${t('wind')}</div></div>
+   <p class="mut">${w.live?'Live data (Chennai)':'Offline sample data'}</p></div>
+  <div class="card"><h4>📅 ${t('forecast')}</h4><div class="fc">
+   ${w.days.map(x=>`<div><b>${dayName(x.date)}</b><br>${x.max}° / ${x.min}°<br>🌧 ${x.rain} mm</div>`).join('')}</div></div>
+  <div class="card"><div class="grid2">
+   <div class="stat"><b>${d.stats.total}</b>${t('scans')}</div>
+   <div class="stat"><b>${hp}%</b>${t('healthyp')}</div></div></div>
+  <div class="card"><h4>💧 ${t('irrig')}</h4><p><b>${d.irrigation}</b></p></div>
+  <div class="card"><h4>💡 ${t('tips')}</h4><ul class="tips">${d.tips.map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
+ }
+
+ if(n=='scan'){
+  a.innerHTML=`<div class="card"><input type="file" id="f" accept="image/*" capture="environment">
+   <button onclick="scan()">📷 ${t('scanb')}</button></div><div id="r"></div>`;
+ }
+
+ if(n=='soil'){
+  const s=await (await fetch('/sensors')).json();
+  const adv=s.moisture<35?'Soil is dry. Irrigate soon.':s.moisture>70?'Soil is very wet. Hold irrigation.':'Soil moisture is fine.';
+  a.innerHTML=`<div class="card">
+   ${gauge('💧 '+t('moisture'),s.moisture,'%',100,'#2a7fd3',status(s.moisture,35,70))}
+   ${gauge('🌡️ '+t('temp'),s.temp,'°C',50,'#e8900a')}
+   ${gauge('☁️ '+t('hum'),s.humidity,'%',100,'#7a5fd3')}
+   ${gauge('🧪 '+t('ph'),s.ph,'',14,'#d3558f',status(s.ph,6,7.5))}
+   ${gauge('🌿 '+t('nitrogen'),s.nitrogen,' kg/ha',200,'#2a9d5c',status(s.nitrogen,60,120))}
+   <p class="mut">${adv}</p>
+   <button onclick="show('soil')">🔄 ${t('refresh')}</button></div>`;
+ }
+
+ if(n=='advice'){
+  a.innerHTML=last?adviceCard(last):`<div class="card">${t('none')}</div>`;
+ }
+
+ if(n=='hist'){
+  const h=await (await fetch('/history')).json();
+  a.innerHTML=h.map(x=>`<div class="card"><b>${nm(x.disease)}</b> (${Math.round(x.confidence*100)}%)<br>
+   <span class="mut">${x.ts} · ${x.severity}</span> · <b class="${col[x.advice]}">${t(x.advice)}</b>
+   ${x.feedback=='up'?'👍':x.feedback=='down'?'👎':''}</div>`).join('')||`<div class="card">${t('none')}</div>`;
+ }
+}
+
+function adviceCard(d){
+ return `<div class="card"><div class="big ${col[d.advice]}">${t(d.advice)}</div><p>${d.reason}</p>
+  <button onclick="speak(last.text)">🔊 ${t('listen')}</button></div>`;
+}
+
+async function scan(){
+ const file=document.getElementById('f').files[0];
+ if(!file) return alert('Choose a photo');
+ const fd=new FormData(); fd.append('file',file);
+ const d=await (await fetch('/scan',{method:'POST',body:fd})).json();
+ d.text=`${nm(d.disease)}. ${d.treatment}. ${t(d.advice)}. ${d.reason}`;
+ last=d;
+ const sick=!d.disease.toLowerCase().endsWith('healthy');
+ document.getElementById('r').innerHTML=
+  `<div class="card"><h3>${nm(d.disease)}</h3>
+   <p>Confidence: <b>${Math.round(d.confidence*100)}%</b> · Severity: <b>${d.severity}</b></p>
+   <p>${d.treatment}</p></div>`
+  +adviceCard(d)
+  +(sick?`<div class="card"><h4>🛡️ ${t('prev')}</h4><ul class="tips">${PREV.map(x=>`<li>${x}</li>`).join('')}</ul></div>`:'')
+  +`<div class="card">${t('helpful')}<br>
+   <button onclick="fb(${d.id},'up')">👍</button><button onclick="fb(${d.id},'down')">👎</button></div>`;
+}
+
+async function fb(id,v){
+ await fetch(`/feedback/${id}/${v}`,{method:'POST'});
+ alert('Thank you!');
+}
+
+show('home');
+</script></body></html>

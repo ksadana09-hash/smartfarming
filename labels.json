@@ -1,0 +1,7 @@
+{
+  "Tomato___Early_blight": {"treatment": "Remove infected leaves and spray a copper-based fungicide."},
+  "Tomato___Late_blight": {"treatment": "Remove affected plants and spray a recommended fungicide quickly."},
+  "Potato___Early_blight": {"treatment": "Remove infected leaves, avoid overhead watering, spray fungicide."},
+  "Corn___Common_rust": {"treatment": "Spray a rust fungicide and use resistant varieties next season."},
+  "Tomato___healthy": {"treatment": "No treatment needed. Keep monitoring."}
+}
